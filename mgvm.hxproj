@@ -1,0 +1,44 @@
+# mgvm -- a RISC-V RV64IMF interpreter for embedding. Nothing here is needed to
+# use it: add include/ to your include path and compile src/vm_core64.c. This
+# builds the library and its tests with hxide (github.com/MicrogarbageLabs/hxide).
+#
+#   ci/get-hxci.sh                  deps/hxci: the tests' hxtests.h (hxci's pinned release)
+#   hxide test -t lib               the tests
+#   hxide test san -t lib           the tests under the address and undefined-behaviour sanitizers
+#   hxide build release -t lib-win  libmgvm.a for Windows (MinGW-w64)
+#   hxide dist                      dist/packages/: the release packages for Linux and Windows (below)
+#   tests/guest/build.sh            the compiled test guests (clang --target=riscv64) into tests/guests.h
+
+name    = mgvm
+kind    = lib
+std.c   = c11
+cflags  = -Wall -Wextra
+incdir  = include deps/hxci/include
+exclude = tests/guest/ deps/ ci/
+libs    = m
+
+[release]
+cflags  = -O2
+
+[config san]
+cflags  = -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=undefined
+ldflags = -fsanitize=address,undefined
+
+[target lib]                    # libmgvm.a and the tests
+
+[target lib-win]                # libmgvm.a for Windows
+cc      = x86_64-w64-mingw32-gcc
+exclude = tests/
+
+# The library in release, its header and its source (to compile in instead).
+[package linux]
+targets = lib
+files   = include src LICENSE README.md PROVENANCE.md
+folder  = mgvm-linux-x86_64
+
+[package windows]
+targets = lib-win
+files   = include src LICENSE README.md PROVENANCE.md
+crlf    = *.md
+folder  = mgvm-windows-x86_64
+archive = zip
