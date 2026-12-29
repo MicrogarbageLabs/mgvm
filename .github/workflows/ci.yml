@@ -48,7 +48,7 @@ jobs:
           curl -sSfL --retry 3 -o "$RUNNER_TEMP/sha256.txt" "$url/hxide-$ver-sha256.txt"
           (cd "$RUNNER_TEMP" && grep " $name\$" sha256.txt | sha256sum -c --quiet -)
           mkdir -p "$RUNNER_TEMP/hxide"
-          unzip -q "$RUNNER_TEMP/$name" -d "$RUNNER_TEMP/hxide"
+          /c/Windows/System32/tar.exe -xf "$(cygpath -w "$RUNNER_TEMP/$name")" -C "$(cygpath -w "$RUNNER_TEMP/hxide")"   # Windows' bsdtar reads zips
           exe=$(find "$RUNNER_TEMP/hxide" -name hxide.exe | head -1)
           echo "$(cygpath -w "$(dirname "$exe")")" >> "$GITHUB_PATH"
           ci/get-hxci.sh
